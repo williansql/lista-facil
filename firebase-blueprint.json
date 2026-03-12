@@ -1,0 +1,109 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the SmartCart application.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the user was created."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "ShoppingList": {
+      "title": "ShoppingList",
+      "description": "A shopping list created by a user.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the shopping list."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "The ID of the category this list belongs to."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who owns this list."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "FINISHED"],
+          "description": "The current status of the list."
+        },
+        "totalValue": {
+          "type": "number",
+          "description": "The total value of the purchased items in the list."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the list was created."
+        }
+      },
+      "required": ["name", "categoryId", "userId", "status", "totalValue", "createdAt"]
+    },
+    "ShoppingItem": {
+      "title": "ShoppingItem",
+      "description": "An item within a shopping list.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the item."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity to buy."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "The price per unit."
+        },
+        "totalPrice": {
+          "type": "number",
+          "description": "The total price for this item (quantity * unitPrice)."
+        },
+        "purchased": {
+          "type": "boolean",
+          "description": "Whether the item has been purchased."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the item was added."
+        }
+      },
+      "required": ["name", "quantity", "unitPrice", "totalPrice", "purchased", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "Stores user profiles."
+    },
+    "/shopping_lists/{listId}": {
+      "schema": {
+        "$ref": "#/entities/ShoppingList"
+      },
+      "description": "Stores shopping lists."
+    },
+    "/shopping_lists/{listId}/items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/ShoppingItem"
+      },
+      "description": "Stores items within a specific shopping list."
+    }
+  }
+}
