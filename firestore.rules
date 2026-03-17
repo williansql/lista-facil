@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: /users/{userId}/plans/{planId}
+    // Document ID: {planId}
+    // Fields:
+    //   - id: string (required)
+    //   - name: string (required, max 100 chars)
+    //   - lists: list (required, max 100 items)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidPlan() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['id', 'name', 'lists']) &&
+             data.id is string &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.lists is list && data.lists.size() <= 100;
+    }
+
+    match /users/{userId} {
+      // Allow the user to read/write their own user document (if needed)
+      allow read, write: if isOwner(userId);
+
+      match /plans/{planId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidPlan();
+        allow update: if isOwner(userId) && isValidPlan();
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

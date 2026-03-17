@@ -1,0 +1,49 @@
+{
+  "entities": {
+    "Plan": {
+      "title": "Plan",
+      "description": "A shopping plan containing lists and items.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "lists": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "categoryId": { "type": "string" },
+              "status": { "type": "string", "enum": ["OPEN", "FINISHED"] },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "name": { "type": "string" },
+                    "quantity": { "type": "number" },
+                    "unitPrice": { "type": "number" },
+                    "totalPrice": { "type": "number" },
+                    "previousPrice": { "type": "number" },
+                    "purchased": { "type": "boolean" }
+                  }
+                }
+              },
+              "totalValue": { "type": "number" },
+              "totalExpectedValue": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["id", "name", "lists"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/plans/{planId}": {
+      "schema": "Plan",
+      "description": "User's shopping plans"
+    }
+  }
+}
